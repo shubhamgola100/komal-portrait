@@ -1,5 +1,5 @@
 /*
- * Animated ASCII Portrait
+ * Image Portrait
  * ---------------------
  * Turns a photo into ASCII characters on a <canvas> and brings it to life in a
  * cinematic full-window scene: a camera pull-back reveal, breathing, swaying hair,
