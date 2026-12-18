@@ -11,11 +11,18 @@
 
   <!-- Shown only when no photo is embedded yet -->
   <div id="welcome" hidden>
-    <h1>Animated ASCII Portrait</h1>
-    <p>Turn any photo into a living, breathing portrait made of characters.<br />
-       Your photo stays on your computer: nothing is uploaded.</p>
-    <label class="button">Choose a photo<input id="picker" type="file" accept="image/*" hidden /></label>
-    <p class="small">or drop one anywhere on this page</p>
+    <p class="love-kicker">A little love, made alive</p>
+    <h1 class="love-title">This is for You <span aria-hidden="true">&#9829;</span></h1>
+    <p class="love-message">Every memory deserves to glow.<br />
+       Turn your favorite photos into living portraits, made with love.</p>
+    <label class="button">Choose your photos<input id="picker" type="file" accept="image/*" multiple hidden /></label>
+    <p class="small">or drop your memories anywhere on this page</p>
+  </div>
+
+  <div id="gallery" hidden>
+    <button id="gallery-prev" type="button" aria-label="Previous photo">‹</button>
+    <div id="gallery-thumbnails" aria-label="Uploaded photos"></div>
+    <button id="gallery-next" type="button" aria-label="Next photo">›</button>
   </div>
 
   <div id="toast" hidden></div>

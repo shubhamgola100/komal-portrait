@@ -18,7 +18,7 @@
   const SCRAMBLE = "!<>-_\\/[]{}=+*^?#%@$&01";
   const FONT = "'Courier New', ui-monospace, Menlo, monospace";
   const CHAR_ASPECT = 0.6;             // monospace glyph width ÷ height
-  const CHAR_SIZE = 9.5;               // character height in px: smaller = more detail
+  const CHAR_SIZE = 7.5;               // character height in px: smaller = more detail
   const REVEAL_SECONDS = 3.4;
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -83,7 +83,7 @@
     // Portrait fills the frame height and runs off the bottom edge, like a film close-up.
     const imgAspect = image.width / image.height;
     const portraitH = W >= H ? stage.h * (imgAspect > 1 ? 1.0 : 1.1) : Math.min(stage.h * 0.9, (stage.w * 0.96) / imgAspect);
-    rows = clamp(Math.round(portraitH / CHAR_SIZE), 40, 130);   // chunky but detailed characters
+    rows = clamp(Math.round(portraitH / CHAR_SIZE), 40, 180);   // higher-detail character grid
     cols = Math.round((rows * imgAspect) / CHAR_ASPECT);
     cellH = portraitH / rows; cellW = cellH * CHAR_ASPECT;
     offsetX = stage.x + (stage.w - cols * cellW) / 2;
@@ -651,13 +651,19 @@
   }
 
   // ---------- Loading photos ----------
+  let loadSequence = 0;
   function load(src, newSettings) {
+    const sequence = ++loadSequence;
     const img = new Image();
     img.onload = () => {
+      if (sequence !== loadSequence) return;
       image = img;
       if (newSettings) settings = newSettings;
       startTime = performance.now();
       build();
+    };
+    img.onerror = () => {
+      if (sequence === loadSequence && toast) showToast("This photo could not be loaded.");
     };
     img.src = src;
   }
@@ -666,25 +672,80 @@
   // Nothing is uploaded anywhere: the photo is read and drawn right here on your computer.
   const welcome = document.getElementById("welcome");
   const toast = document.getElementById("toast");
+  const gallery = document.getElementById("gallery");
+  const galleryThumbnails = document.getElementById("gallery-thumbnails");
+  const galleryPrev = document.getElementById("gallery-prev");
+  const galleryNext = document.getElementById("gallery-next");
   const showToast = (html) => { toast.innerHTML = html; toast.hidden = !html; };
 
-  function loadFile(file) {
-    if (!file || !file.type.startsWith("image/")) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      // A new photo: keep the wind/clothing defaults, but eyes and hand are unknown until set up.
-      const base = window.PORTRAIT_SETTINGS || {};
-      load(reader.result, { face: base.face || { x: 0.5, y: 0.42, w: 0.18, h: 0.28 }, wind: base.wind });
-      if (welcome) welcome.hidden = true;
-      showToast("Photo loaded. Press <b>C</b> and click your eyes and chin to switch on blinking and eye-tracking.");
-      setTimeout(() => { if (!calib) showToast(""); }, 8000);
-    };
-    reader.readAsDataURL(file);
+  const photos = [];
+  let activePhoto = -1;
+
+  function defaultSettings() {
+    const base = window.PORTRAIT_SETTINGS || {};
+    return { face: base.face || { x: 0.5, y: 0.42, w: 0.18, h: 0.28 }, wind: base.wind };
   }
+
+  function renderGallery() {
+    if (!gallery || !galleryThumbnails) return;
+    galleryThumbnails.replaceChildren();
+    photos.forEach((photo, index) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = `gallery-thumb${index === activePhoto ? " active" : ""}`;
+      button.title = photo.name;
+      button.setAttribute("aria-label", `Show ${photo.name}`);
+      const thumb = document.createElement("img");
+      thumb.src = photo.src;
+      thumb.alt = "";
+      button.appendChild(thumb);
+      button.addEventListener("click", () => loadPhoto(index));
+      galleryThumbnails.appendChild(button);
+    });
+    gallery.hidden = photos.length < 2;
+  }
+
+  function loadPhoto(index) {
+    if (!photos[index]) return;
+    activePhoto = index;
+    load(photos[index].src, photos[index].settings);
+    renderGallery();
+  }
+
+  function readFile(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve({ src: reader.result, name: file.name, settings: defaultSettings() });
+      reader.onerror = () => reject(new Error(`Could not read ${file.name}`));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function loadFiles(fileList) {
+    const files = Array.from(fileList || []).filter((file) => file.type.startsWith("image/"));
+    if (!files.length) return;
+    try {
+      const loaded = await Promise.all(files.map(readFile));
+      const firstNewPhoto = photos.length;
+      photos.push(...loaded);
+      loadPhoto(firstNewPhoto);
+      if (welcome) welcome.hidden = true;
+      showToast(`${loaded.length} photo${loaded.length === 1 ? "" : "s"} loaded. Use the gallery or arrow keys to switch.`);
+      setTimeout(() => { if (!calib) showToast(""); }, 5000);
+    } catch (error) {
+      showToast(error.message);
+    }
+  }
+
   window.addEventListener("dragover", (e) => e.preventDefault());
-  window.addEventListener("drop", (e) => { e.preventDefault(); loadFile(e.dataTransfer.files[0]); });
+  window.addEventListener("drop", (e) => { e.preventDefault(); loadFiles(e.dataTransfer.files); });
   const picker = document.getElementById("picker");
-  if (picker) picker.addEventListener("change", () => loadFile(picker.files[0]));
+  if (picker) picker.addEventListener("change", () => {
+    loadFiles(picker.files);
+    picker.value = "";
+  });
+  if (galleryPrev) galleryPrev.addEventListener("click", () => loadPhoto((activePhoto - 1 + photos.length) % photos.length));
+  if (galleryNext) galleryNext.addEventListener("click", () => loadPhoto((activePhoto + 1) % photos.length));
 
   // ---------- Set-up mode (press C): click left eye, right eye, chin ----------
   let calib = null;
@@ -709,6 +770,7 @@
     const eyesSet = [{ x: r3(lx), y: r3(ly), w: ew, h: eh }, { x: r3(rx), y: r3(ry), w: ew, h: eh }];
     const faceSet = { x: r3((lx + rx) / 2), y: r3(eyeY + (chinY - eyeY) * 0.25), w: r3(dx), h: r3((chinY - eyeY) * 0.83) };
     settings = Object.assign({}, settings, { eyes: eyesSet, face: faceSet });
+    if (photos[activePhoto]) photos[activePhoto].settings = settings;
     calib = null;
     build();
     const code = `eyes: [\n    ${JSON.stringify(eyesSet[0])},\n    ${JSON.stringify(eyesSet[1])}\n  ],\n  face: ${JSON.stringify(faceSet)},`
@@ -729,7 +791,7 @@
   document.addEventListener("pointerleave", () => { mouse.active = false; });
   window.addEventListener("blur", () => { mouse.active = false; });
   window.addEventListener("pointerdown", (e) => {
-    if (e.target.closest && e.target.closest("#welcome, #toast pre")) return;
+    if (e.target.closest && e.target.closest("#welcome, #toast pre, #gallery")) return;
     if (calib && calib.done) { calib = null; showToast(""); return; }
     if (calib) { calibClick(e.clientX, e.clientY); return; }
     setMouse(e.clientX, e.clientY);
@@ -749,6 +811,8 @@
     if (k === "r") startTime = performance.now();
     if (k === "d") debug = !debug;
     if (k === "c") startCalib();
+    if (k === "arrowleft" && photos.length > 1) loadPhoto((activePhoto - 1 + photos.length) % photos.length);
+    if (k === "arrowright" && photos.length > 1) loadPhoto((activePhoto + 1) % photos.length);
     if (k === "escape" && calib) { calib = null; showToast(""); }
   });
   let resizeTimer;

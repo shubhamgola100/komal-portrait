@@ -1,47 +1,86 @@
-# Animated Portrait
+# Animated ASCII Portrait
 
-A browser-based portrait that turns a photo into animated characters.
-The portrait can blink, follow the cursor, breathe, and move its hair in the wind.
+> A cinematic, CGI-inspired portrait rendered entirely with ASCII characters in the browser.
 
-No libraries or build step are required.
+Turn a normal photo into a living digital portrait with breathing, blinking eyes,
+cursor tracking, wind-driven hair, cinematic reveals, particles, light, and
+film-style effects.
 
-## Run it
+Built with plain HTML, CSS, and JavaScript. No libraries, build tools, or server
+are required.
 
-1. Open `index.html` in a browser.
-2. Choose a photo or drop one onto the page.
+## VFX & CGI Features
 
-The photo stays in your browser and is not uploaded.
+- Cinematic camera reveal and full-screen composition
+- Breathing body motion and flowing hair
+- Blink animation and eyes that follow the cursor
+- Wind, ripple, shimmer, dust, and spotlight effects
+- Film grain, vignette, glow, and dark/paper themes
+- Interactive touch and mouse reactions
+- Optional hand and finger motion details
+- Reduce-motion support for accessibility
 
-## Create a permanent portrait
+## Quick Start
 
-You need Node.js installed.
+1. Open `index.html` in any modern browser.
+2. Choose one or more photos, or drag them onto the page.
+3. Use the gallery or arrow keys to switch portraits.
+
+Your photo stays on your device and is never uploaded.
+
+## Create a Permanent Portrait
+
+Install [Node.js](https://nodejs.org), then run:
 
 ```bash
 node tools/embed-photo.js my-photo.jpg
 ```
 
-This creates `my-portrait.js` with your photo embedded. Open `index.html` again to
-view it.
+This creates `my-portrait.js` containing your photo and portrait settings.
+Open `index.html` again to view it without choosing the photo each time.
 
-> Keep `my-portrait.js` private if it contains a photo you do not want to share.
+> `my-portrait.js` may contain a private photo. Do not share or publish it unless
+> you want the image to be public.
 
 ## Controls
 
-- `C` — set eye and face positions
-- `D` — show the settings overlay
-- `T` — switch between dark and paper themes
-- `S` — save the current frame as a PNG
-- `R` — replay the reveal animation
-- Mouse or touch — create ripples and move the portrait's gaze
+| Key / Action | Result |
+| --- | --- |
+| `C` | Set eye and face positions |
+| `D` | Show settings and guide shapes |
+| `T` | Switch between dark and paper themes |
+| `S` | Save the current frame as a PNG |
+| `R` | Replay the cinematic reveal |
+| `←` / `→` | Switch between uploaded photos |
+| Mouse / touch | Move the gaze and create ripples |
+| Drop a photo | Load a new portrait instantly |
 
-## Files
+## Best Results
 
-- `index.html` — page and scripts
-- `style.css` — layout and welcome screen
-- `animated-ascii.js` — portrait rendering and animation
-- `portrait.js` — default settings
-- `tools/embed-photo.js` — embeds a photo into `my-portrait.js`
+- Use a clear, front-facing portrait
+- Keep the face evenly lit
+- Use a plain or transparent background
+- Frame the head and shoulders in the center
+- Use a photo around 700–1200 px wide
+
+## Project Files
+
+| File | Purpose |
+| --- | --- |
+| `index.html` | Main browser page |
+| `style.css` | Layout and welcome screen |
+| `animated-ascii.js` | ASCII renderer, animation, and VFX |
+| `portrait.js` | Default portrait settings |
+| `tools/embed-photo.js` | Embeds a photo into `my-portrait.js` |
+| `my-portrait.js` | Generated private portrait file |
+
+## How It Works
+
+The photo is resized to a small canvas and sampled pixel by pixel. Brightness
+selects an ASCII character, while color and contrast preserve the image's shape.
+Each character is then animated independently to create breathing, hair,
+lighting, ripples, and other cinematic effects.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+Released under the [MIT License](LICENSE).
