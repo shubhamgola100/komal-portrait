@@ -1,6 +1,6 @@
-# Animated ASCII Portrait
+# Animated Portrait
 
-A browser-based portrait that turns a photo into animated ASCII characters.
+A browser-based portrait that turns a photo into animated characters.
 The portrait can blink, follow the cursor, breathe, and move its hair in the wind.
 
 No libraries or build step are required.
