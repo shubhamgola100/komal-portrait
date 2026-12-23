@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Animated ASCII Portrait</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="portrait" aria-label="An animated portrait drawn with ASCII characters"></canvas>
+
+  <!-- Shown only when no media is embedded yet -->
+  <div id="welcome" hidden>
+    <p class="love-kicker">A little love, made alive</p>
+    <h1 class="love-title">This is for You <span aria-hidden="true">&#9829;</span></h1>
+    <p class="love-message">Every memory deserves to glow.<br />
+       Turn your favorite photos into living portraits, made with love.</p>
+    <label class="button">Choose photos or videos<input id="picker" type="file" accept="image/*,video/*" multiple hidden /></label>
+    <p class="small">or drop your memories anywhere on this page</p>
+  </div>
+
+  <div id="gallery" hidden>
+    <button id="gallery-prev" type="button" aria-label="Previous photo">‹</button>
+    <div id="gallery-thumbnails" aria-label="Uploaded photos and videos"></div>
+    <button id="gallery-next" type="button" aria-label="Next photo">›</button>
+  </div>
+
+  <div id="toast" hidden></div>
+
+  <script src="portrait.js"></script>
+  <!-- Your own photo + settings (created by tools/embed-photo.js, never committed) -->
+  <script src="my-portrait.js" onerror="this.remove()"></script>
+  <script src="animated-ascii.js"></script>
+</body>
+</html>
