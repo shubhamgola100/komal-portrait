@@ -1,6 +1,6 @@
-# Animated ASCII Portrait
+# Image Portrait
 
-> A cinematic, CGI-inspired portrait rendered entirely with ASCII characters in the browser.
+> A cinematic, CGI-inspired portrait rendered entirely with Portrait characters in the browser.
 
 Turn a normal photo into a living digital portrait with breathing, blinking eyes,
 cursor tracking, wind-driven hair, cinematic reveals, particles, light, and
@@ -70,7 +70,7 @@ Open `index.html` again to view it without choosing the photo each time.
 | --- | --- |
 | `index.html` | Main browser page |
 | `style.css` | Layout and welcome screen |
-| `animated-ascii.js` | ASCII renderer, animation, and VFX |
+| `animated-Portrait.js` | Portrait renderer, animation, and VFX |
 | `portrait.js` | Default portrait settings |
 | `tools/embed-photo.js` | Embeds a photo into `my-portrait.js` |
 | `my-portrait.js` | Generated private portrait file |

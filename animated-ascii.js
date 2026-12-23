@@ -718,7 +718,6 @@
     const img = new Image();
     img.onload = () => {
       if (sequence !== loadSequence) return;
-      stopMediaVideo();
       image = img;
       if (newSettings) settings = newSettings;
       startTime = performance.now();
